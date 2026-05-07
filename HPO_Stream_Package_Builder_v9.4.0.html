@@ -2238,6 +2238,15 @@ async function generatePptx() {
         if (xml !== b) { sc++; log(`  eCPM #${i+1} \u2192 "${rule.replacements[i]}"`, 'success'); }
       }
     }
+    // Right-align the DMA title shape (off x="5781588" y="2572446") so long DMA names
+    // anchor to the right edge of the slide instead of overlapping the static
+    // "HPO Live In-Telecast Package:" title to its left.
+    xml = xml.replace(
+      /(<p:sp>(?:(?!<\/p:sp>)[\s\S])*?<a:off x="5781588" y="2572446"\/>(?:(?!<\/p:sp>)[\s\S])*?<\/p:sp>)/,
+      sp => sp
+        .replace('<a:bodyPr wrap="square"><a:spAutoFit/></a:bodyPr>', '<a:bodyPr wrap="square"/>')
+        .replace('<a:p><a:r>', '<a:p><a:pPr algn="r"/><a:r>')
+    );
     masterFilled[sf] = xml;
     totalReplacements += sc;
   }
